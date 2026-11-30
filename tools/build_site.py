@@ -106,6 +106,7 @@ PAGES = {"": "home.html", "support/": "support.html", "how/": "how.html", "legal
 # protocols", lighter cards) with their explorer and specification.
 ATLAS = "https://atlas.boreale.dev/"
 LANTERN = "https://lantern.boreale.dev/"
+HA = "https://ha.boreale.dev/"
 
 
 def releases() -> list:
@@ -259,6 +260,7 @@ def page(language: str, catalog: dict, hero: str, body: str, root: str, url: str
     values["atlas_try"] = ATLAS + folder(language) + "explore/"
     values["lantern_url"] = LANTERN + folder(language)
     values["lantern_try"] = LANTERN + folder(language) + "spec/"
+    values["ha_url"] = HA + folder(language)
     values["jsonld"] = structured(language, catalog, found)
     values["hero"] = fill(hero, values)
     values["body"] = fill(body, values)
@@ -313,6 +315,9 @@ def main() -> None:
         shutil.rmtree(out)
     shutil.copytree(SITE / "assets", out / "assets")
     boreale.copy_assets(out)
+    # The marks of the two libraries, which have no site of their own to take them from.
+    for name in ("link", "kit"):
+        shutil.copy(ROOT / "branding" / name / "mark.svg", out / "assets" / "marks" / f"{name}.svg")
     # The brand kit's marks and tokens, offered on brand/ (branding/ is the source).
     (out / "assets" / "brand").mkdir()
     for name in ("mark", "mark-small", "mark-mono-white", "mark-mono-black", "wordmark", "wordmark-light"):
