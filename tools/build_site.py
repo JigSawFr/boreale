@@ -97,7 +97,7 @@ def try_url(key: str, language: str) -> str:
 
 # The pages other than 404.html, by their path under each language's folder.
 PAGES = {"": "home.html", "support/": "support.html", "how/": "how.html", "legal/": "legal.html",
-         "insights/": "insights.html", "brand/": "brand.html"}
+         "insights/": "insights.html", "brand/": "brand.html", "news/": "news.html"}
 
 # Atlas, the open data PlayShelf reads (https://github.com/JigSawFr/Atlas),
 # and Lantern, the protocol between library servers and console homebrews
@@ -170,8 +170,31 @@ def news(found: list, language: str, catalog: dict, root: str) -> str:
             f'        <span class="eyebrow">{catalog["news_eyebrow"]}</span>\n'
             f'        <h2>{catalog["news_title"]}</h2>\n      </div>\n'
             f'      <ul class="releases">{items}</ul>\n'
-            f'      <p class="feed"><a href="{root}feed.atom" type="application/atom+xml">{catalog["news_feed"]}</a></p>\n'
+            f'      <p class="feed"><a href="{root}{folder(language)}news/">{catalog["news_all"]}</a>'
+            f' · <a href="{root}feed.atom" type="application/atom+xml">{catalog["news_feed"]}</a></p>\n'
             f'    </section>')
+
+
+def changelog(found: list, language: str, catalog: dict, root: str) -> str:
+    """The news page: each project's releases (the same data as feed.atom
+    and the home page), the newest first, as the home page's timeline. A
+    project with none says so; the notes' lede is English, so only on the
+    English page."""
+    sections = []
+    for key, project in PROJECTS.items():
+        mine = [r for r in found if r["project"] == key]
+        items = "".join(
+            f'<li><img src="{root}assets/marks/{key}.svg" alt="" width="28" height="28">'
+            f'<a href="{html.escape(r["url"])}">{r["name"]} {html.escape(r["version"])}</a>'
+            f'<time datetime="{r["date"].date().isoformat()}">{boreale.day(r["date"], language)}</time>'
+            + (f'<p>{html.escape(r["summary"])}</p>' if r["summary"] and language == "en-US" else "") + "</li>"
+            for r in mine)
+        body = (f'<ul class="releases">{items}</ul>' if items else f'<p>{catalog["no_release"]}</p>')
+        sections.append(
+            f'<section id="{key}">\n      <h2>{project["name"]}</h2>\n      {body}\n'
+            f'      <p class="feed"><a href="https://github.com/{OWNER}/{project["repo"]}/releases">'
+            f'{catalog["news_github"]}</a></p>\n    </section>')
+    return "\n    ".join(sections)
 
 
 def structured(language: str, catalog: dict, found: list) -> str:
@@ -264,12 +287,14 @@ def page(language: str, catalog: dict, hero: str, body: str, root: str, url: str
     values["footer"] = BOREALE.footer(
         language, catalog, root,
         columns=[(catalog["footer_label"],
-                  [(catalog["footer_feed"], f"{root}feed.atom", {"type": "application/atom+xml"}),
+                  [(catalog["news_eyebrow"], f"{home}news/"),
+                   (catalog["footer_feed"], f"{root}feed.atom", {"type": "application/atom+xml"}),
                    (catalog["footer_issues"], f"https://github.com/{OWNER}/boreale/issues"),
                    (catalog["nav_support"], f"{home}support/")])],
         about=[catalog["footer_made"]], fine=catalog["footer_nintendo"])
     values["audience"] = BOREALE.audience(root)
     values["news"] = news(found, language, catalog, root)
+    values["changelog"] = changelog(found, language, catalog, root) if path == "news/" else ""
     values["atlas_url"] = ATLAS + folder(language)
     values["atlas_try"] = ATLAS + folder(language) + "explore/"
     values["lantern_url"] = LANTERN + folder(language)
