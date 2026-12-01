@@ -116,12 +116,12 @@ for (const project of projects) {
 }
 await browser.close();
 
-// boreale.dev's own: its icons, its favicons and its preview.
+// boreale.dev's own: its icons, its favicons.
 if (projects.includes("boreale")) {
   const png = join(branding, "boreale/png");
-  for (const f of ["icon-512.png", "icon-192.png", "apple-touch-icon.png", "social-preview.png", "favicon.ico"]) {
+  for (const f of ["icon-512.png", "icon-192.png", "apple-touch-icon.png", "favicon.ico"]) {
     copyFileSync(join(png, f), join(root, "site/assets", f));
   }
   copyFileSync(join(branding, "boreale/mark-small.svg"), join(root, "site/assets/favicon.svg"));
-  console.log("site/assets/ (icons, favicons, social preview)");
+  console.log("site/assets/ (icons, favicons)");
 }
