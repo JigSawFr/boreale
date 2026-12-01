@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "updated": "2026-12-01",
+  "goal": {"device": "3ds", "currency": "€", "raised": null, "target": null},
+  "devices": [
+    {"id": "3ds", "name": "New Nintendo 2DS XL", "state": "next"},
+    {"id": "switch2", "name_key": "hw_switch2_name", "state": "wanted"},
+    {"id": "android", "name_key": "hw_android_name", "state": "wanted"},
+    {"id": "vita", "name": "PS Vita", "state": "wanted"},
+    {"id": "ps4", "name": "PS4", "state": "wanted"},
+    {"id": "appletv", "name": "Apple TV", "state": "later"},
+    {"id": "mac", "name_key": "hw_mac_name", "state": "later"}
+  ]
+}

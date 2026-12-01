@@ -11,7 +11,8 @@ consoles' fifteen languages (LANGUAGES): English at the root, each other one
 in its folder (fr/, fr-ca/, de/ ... zh-hant/).
 
 site/support.html is support/: how to donate (GitHub Sponsors, Ko-fi) and
-the hardware the donations buy to test on.
+the hardware the donations buy to test on, as site/data/support.json says
+(tools/support.py: the Ko-fi goal's progress and each device's state).
 
 site/how.html is how/: how the projects are made (who decides, reviews and
 signs, what AI coding assistants write), where every Boréale site's footer
@@ -52,6 +53,7 @@ SITE = ROOT / "site"
 # common texts and assets.
 sys.path.insert(0, str(ROOT / "library" / "boreale-site"))
 import boreale_site as boreale  # noqa: E402
+import support  # noqa: E402
 from boreale_site import CODES, OG_LOCALES, attribute, fill, folder, html_lang  # noqa: E402
 
 BOREALE = boreale.Site("boreale", os.environ.get("SITE_URL"))
@@ -65,6 +67,7 @@ RELEASES_SHOWN = 5
 # PlayGuard's, PlayShelf's and Aurore's builds (versions_of()), which also read
 # the flat {project: "vX"} of before.
 VERSIONS_SCHEMA = 1
+SUPPORT = support.read(SITE / "data" / "support.json")  # support/'s goal and devices, by hand
 SUMMARY_LENGTH = 280  # a release's lede, at most (feed.atom, the home page)
 
 # Each project: its repository, its site at its sub-domain of boreale.dev
@@ -97,7 +100,9 @@ def try_url(key: str, language: str) -> str:
 
 # The pages other than 404.html, by their path under each language's folder.
 PAGES = {"": "home.html", "support/": "support.html", "how/": "how.html", "legal/": "legal.html",
-         "insights/": "insights.html", "brand/": "brand.html"}
+         "insights/": "insights.html", "brand/": "brand.html", "news/": "news.html"}
+# Each project's releases, with its own social image: news/<project>/.
+PAGES.update({f"news/{key}/": "news.html" for key in PROJECTS})
 
 # Atlas, the open data PlayShelf reads (https://github.com/JigSawFr/Atlas),
 # and Lantern, the protocol between library servers and console homebrews
@@ -179,8 +184,48 @@ def news(found: list, language: str, catalog: dict, root: str) -> str:
             f'        <span class="eyebrow">{catalog["news_eyebrow"]}</span>\n'
             f'        <h2>{catalog["news_title"]}</h2>\n      </div>\n'
             f'      <ul class="releases">{items}</ul>\n'
-            f'      <p class="feed"><a href="{root}feed.atom" type="application/atom+xml">{catalog["news_feed"]}</a></p>\n'
+            f'      <p class="feed"><a href="{root}{folder(language)}news/">{catalog["news_all"]}</a>'
+            f' · <a href="{root}feed.atom" type="application/atom+xml">{catalog["news_feed"]}</a></p>\n'
             f'    </section>')
+
+
+def changelog(found: list, language: str, catalog: dict, root: str, only: str = "") -> str:
+    """The news page: each project's releases (the same data as feed.atom
+    and the home page), the newest first, as the home page's timeline; one
+    project's alone on its own page (`only`). A project with none says so;
+    the notes' lede is English, so only on the English page."""
+    sections = []
+    for key, project in PROJECTS.items():
+        if only and key != only:
+            continue
+        mine = [r for r in found if r["project"] == key]
+        items = "".join(
+            f'<li><img src="{root}assets/marks/{key}.svg" alt="" width="28" height="28">'
+            f'<a href="{html.escape(r["url"])}">{r["name"]} {html.escape(r["version"])}</a>'
+            f'<time datetime="{r["date"].date().isoformat()}">{boreale.day(r["date"], language)}</time>'
+            + (f'<p>{html.escape(r["summary"])}</p>' if r["summary"] and language == "en-US" else "") + "</li>"
+            for r in mine)
+        body = (f'<ul class="releases">{items}</ul>' if items else f'<p>{catalog["no_release"]}</p>')
+        head = "" if only else (f'<h2><a href="{root}{folder(language)}news/{key}/">{project["name"]}</a></h2>\n      ')
+        sections.append(
+            f'<section id="{key}">\n      {head}{body}\n'
+            f'      <p class="feed"><a href="https://github.com/{OWNER}/{project["repo"]}/releases">'
+            f'{catalog["news_github"]}</a></p>\n    </section>')
+    return "\n    ".join(sections)
+
+
+def social_image(key: str, root: str) -> str:
+    """The og:image tags of a page: the WebP (a fraction of the PNG's weight)
+    first, the PNG after it for the scrapers that do not read WebP, and the
+    PNG for the Twitter card, which does not take two."""
+    base = f"{SITE_URL}assets/social/{key}"
+    return (f'<meta property="og:image" content="{base}.webp">\n'
+            '<meta property="og:image:type" content="image/webp">\n'
+            f'<meta property="og:image" content="{base}.png">\n'
+            '<meta property="og:image:type" content="image/png">\n'
+            '<meta property="og:image:width" content="1280">\n'
+            '<meta property="og:image:height" content="640">\n'
+            f'<meta name="twitter:image" content="{base}.png">')
 
 
 def structured(language: str, catalog: dict, found: list) -> str:
@@ -225,6 +270,14 @@ def with_lastmod(sitemap: str, found: list) -> str:
     homes = {BOREALE.address(code, "") for code in CODES}
     return re.sub(r"(<loc>([^<]+)</loc>)", lambda m: m.group(1) + (f"\n    <lastmod>{day}</lastmod>" if m.group(2) in homes else ""),
                   sitemap)
+
+
+def page_title(path: str, catalog: dict) -> str:
+    """A page's <title>: its catalog key, or a project's releases page's:
+    '<project> · Releases · Boréale'."""
+    if path.startswith("news/") and path != "news/":
+        return f'{PROJECTS[path.split("/")[1]]["name"]} · {catalog["news_eyebrow"]} · Boréale'
+    return catalog[f"{path.strip('/')}_page_title"]
 
 
 def page(language: str, catalog: dict, hero: str, body: str, root: str, url: str, title: str,
@@ -276,17 +329,26 @@ def page(language: str, catalog: dict, hero: str, body: str, root: str, url: str
     values["footer"] = BOREALE.footer(
         language, catalog, root,
         columns=[(catalog["footer_label"],
-                  [(catalog["footer_feed"], f"{root}feed.atom", {"type": "application/atom+xml"}),
+                  [(catalog["news_eyebrow"], f"{home}news/"),
+                   (catalog["footer_feed"], f"{root}feed.atom", {"type": "application/atom+xml"}),
                    (catalog["footer_issues"], f"https://github.com/{OWNER}/boreale/issues"),
                    (catalog["nav_support"], f"{home}support/")])],
         about=[catalog["footer_made"]], fine=catalog["footer_nintendo"])
     values["audience"] = BOREALE.audience(root)
     values["news"] = news(found, language, catalog, root)
+    news_of = path.split("/")[1] if path.startswith("news/") and path != "news/" else ""
+    values["changelog"] = changelog(found, language, catalog, root, news_of) if path.startswith("news/") else ""
+    values["news_heading"] = (f'{PROJECTS[news_of]["name"]} · {catalog["news_eyebrow"]}' if news_of
+                              else catalog["news_eyebrow"])
+    values["news_intro"] = (f'<p class="feed"><a href="{home}news/">{catalog["news_all"]}</a></p>' if news_of
+                            else f'<p class="lede">{catalog["news_page_lede"]}</p>')
+    values["og_image"] = social_image(news_of or "boreale", root)
     values["atlas_url"] = ATLAS + folder(language)
     values["atlas_try"] = ATLAS + folder(language) + "explore/"
     values["lantern_url"] = LANTERN + folder(language)
     values["lantern_try"] = LANTERN + folder(language) + "spec/"
     values["ha_url"] = HA + folder(language)
+    values["hardware"] = support.render(SUPPORT, catalog, "") if path == "support/" else ""
     values["jsonld"] = structured(language, catalog, found)
     values["hero"] = fill(hero, values)
     values["body"] = fill(body, values)
@@ -353,6 +415,14 @@ def main() -> None:
     for name in ("tokens.css", "tokens.json"):
         shutil.copy(ROOT / "branding" / name, out / "assets" / "brand" / name)
 
+    # The social images (og:image): Boréale's, the default, and each project's.
+    (out / "assets" / "social").mkdir()
+    for key in ("boreale", *PROJECTS):
+        for ext in ("png", "webp"):
+            source = ROOT / "branding" / key / "png" / f"social-preview.{ext}"
+            if source.exists():
+                shutil.copy(source, out / "assets" / "social" / f"{key}.{ext}")
+
     hero = (SITE / "hero.html").read_text(encoding="utf-8")
     bodies = {path: (SITE / name).read_text(encoding="utf-8") for path, name in PAGES.items()}
     lost = (SITE / "lost.html").read_text(encoding="utf-8")
@@ -366,7 +436,7 @@ def main() -> None:
             (out / where).mkdir(parents=True, exist_ok=True)
             (out / where / "index.html").write_text(
                 page(lang, catalog, hero if home else "", body, root, SITE_URL + where,
-                     catalog["title"] if home else catalog[f"{path.strip('/')}_page_title"], found, path=path,
+                     catalog["title"] if home else page_title(path, catalog), found, path=path,
                      first_visit=home and lang == CODES[0]),
                 encoding="utf-8")
         # 404.html for each language: GitHub Pages serves the root's at any
