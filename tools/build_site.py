@@ -11,7 +11,8 @@ consoles' fifteen languages (LANGUAGES): English at the root, each other one
 in its folder (fr/, fr-ca/, de/ ... zh-hant/).
 
 site/support.html is support/: how to donate (GitHub Sponsors, Ko-fi) and
-the hardware the donations buy to test on.
+the hardware the donations buy to test on, as site/data/support.json says
+(tools/support.py: the Ko-fi goal's progress and each device's state).
 
 site/how.html is how/: how the projects are made (who decides, reviews and
 signs, what AI coding assistants write), where every Boréale site's footer
@@ -52,6 +53,7 @@ SITE = ROOT / "site"
 # common texts and assets.
 sys.path.insert(0, str(ROOT / "library" / "boreale-site"))
 import boreale_site as boreale  # noqa: E402
+import support  # noqa: E402
 from boreale_site import CODES, OG_LOCALES, attribute, fill, folder, html_lang  # noqa: E402
 
 BOREALE = boreale.Site("boreale", os.environ.get("SITE_URL"))
@@ -65,6 +67,7 @@ RELEASES_SHOWN = 5
 # PlayGuard's, PlayShelf's and Aurore's builds (versions_of()), which also read
 # the flat {project: "vX"} of before.
 VERSIONS_SCHEMA = 1
+SUPPORT = support.read(SITE / "data" / "support.json")  # support/'s goal and devices, by hand
 SUMMARY_LENGTH = 280  # a release's lede, at most (feed.atom, the home page)
 
 # Each project: its repository, its site at its sub-domain of boreale.dev
@@ -299,6 +302,7 @@ def page(language: str, catalog: dict, hero: str, body: str, root: str, url: str
     values["atlas_try"] = ATLAS + folder(language) + "explore/"
     values["lantern_url"] = LANTERN + folder(language)
     values["lantern_try"] = LANTERN + folder(language) + "spec/"
+    values["hardware"] = support.render(SUPPORT, catalog, "") if path == "support/" else ""
     values["jsonld"] = structured(language, catalog, found)
     values["hero"] = fill(hero, values)
     values["body"] = fill(body, values)
