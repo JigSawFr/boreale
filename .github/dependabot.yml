@@ -11,10 +11,9 @@ updates:
       prefix: ci
       include: scope
     groups:
-      # upload-pages-artifact and deploy-pages go together.
-      pages:
-        patterns:
-          - actions/*-pages*
+      # All the actions move in one pull request a week, not one each.
+      actions:
+        patterns: [ "*" ]
   # library/boreale-site: what Boréale's sites share, followed on its main.
   - package-ecosystem: gitsubmodule
     directory: /
