@@ -32,7 +32,7 @@ jobs:
     permissions:
       contents: read
       pages: read   # asked by the reusable workflow (the site's address)
-    uses: JigSawFr/boreale-site/.github/workflows/site.yml@f4a7584bb03ae03d1e591be7b68d31580d17a556 # main
+    uses: JigSawFr/boreale-site/.github/workflows/site.yml@25ec5cd83dec6c91ff10a4a4b9ce0941d1128da4 # main
     with:
       timeout_minutes: 15
       layout_timeout_minutes: 8
