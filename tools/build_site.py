@@ -111,6 +111,15 @@ PAGES.update({f"news/{key}/": "news.html" for key in PROJECTS})
 # protocols", lighter cards) with their explorer and specification.
 ATLAS = "https://atlas.boreale.dev/"
 LANTERN = "https://lantern.boreale.dev/"
+HA = "https://ha.boreale.dev/"
+# The libraries and the integration, under the projects: their releases go
+# to the home page's latest releases, the feed and their cards' versions, not
+# to versions.json (the apps' builds read only PROJECTS there).
+LIBRARIES = {
+    "link": {"name": "boreale-link", "repo": "boreale-link"},
+    "kit": {"name": "boreale-kit", "repo": "boreale-kit"},
+    "ha": {"name": "boreale-ha", "repo": "boreale-ha"},
+}
 
 
 def releases() -> list:
@@ -121,7 +130,7 @@ def releases() -> list:
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "boreale-site"}
     if os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
-    for key, project in PROJECTS.items():
+    for key, project in {**PROJECTS, **LIBRARIES}.items():
         url = f"https://api.github.com/repos/{OWNER}/{project['repo']}/releases?per_page=10"
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=20) as answer:
@@ -281,6 +290,9 @@ def page(language: str, catalog: dict, hero: str, body: str, root: str, url: str
     latest = {}
     for r in found:
         latest.setdefault(r["project"], r["version"])
+    for key in LIBRARIES:
+        values[f"{key}_version"] = (f' · <span class="version">{html.escape(latest[key])}</span>' if key in latest
+                                    else "")
     for key in PROJECTS:
         values[f"{key}_url"] = project_url(key, language)
         values[f"{key}_try"] = try_url(key, language)
@@ -335,6 +347,7 @@ def page(language: str, catalog: dict, hero: str, body: str, root: str, url: str
     values["atlas_try"] = ATLAS + folder(language) + "explore/"
     values["lantern_url"] = LANTERN + folder(language)
     values["lantern_try"] = LANTERN + folder(language) + "spec/"
+    values["ha_url"] = HA + folder(language)
     values["hardware"] = support.render(SUPPORT, catalog, "") if path == "support/" else ""
     values["jsonld"] = structured(language, catalog, found)
     values["hero"] = fill(hero, values)
@@ -390,6 +403,9 @@ def main() -> None:
         shutil.rmtree(out)
     shutil.copytree(SITE / "assets", out / "assets")
     boreale.copy_assets(out)
+    # The marks of the two libraries, which have no site of their own to take them from.
+    for name in ("link", "kit"):
+        shutil.copy(ROOT / "branding" / name / "mark.svg", out / "assets" / "marks" / f"{name}.svg")
     # The brand kit's marks and tokens, offered on brand/ (branding/ is the source).
     (out / "assets" / "brand").mkdir()
     for name in ("mark", "mark-small", "mark-mono-white", "mark-mono-black", "wordmark", "wordmark-light"):
@@ -436,7 +452,7 @@ def main() -> None:
     latest = {}
     for r in found:
         latest.setdefault(r["project"], r["version"])
-    versions = {"schema": VERSIONS_SCHEMA, "projects": latest}
+    versions = {"schema": VERSIONS_SCHEMA, "projects": {k: v for k, v in latest.items() if k in PROJECTS}}
     (out / "versions.json").write_text(json.dumps(versions, indent=1) + "\n", encoding="utf-8")
     (out / "manifest.webmanifest").write_text(manifest(first), encoding="utf-8")
     shutil.copy(SITE / "assets" / "favicon.ico", out / "favicon.ico")  # asked for at the root by old browsers

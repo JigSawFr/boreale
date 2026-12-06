@@ -9,7 +9,10 @@
         <article class="project card">
           <img class="shot" src="{{root}}assets/shots/playguard.webp" alt="{{playguard_shot}}" width="960" height="540" loading="lazy">
           <div class="head"><img src="{{root}}assets/marks/playguard.svg" alt="" width="52" height="52"><div><h3><a href="{{playguard_url}}">PlayGuard</a></h3><span class="kind">{{playguard_kind}}{{playguard_version}}</span></div></div>
-          <p>{{playguard_text}}</p>
+          <div class="body">
+            <p>{{playguard_text}}</p>
+            <ul class="points"><li>{{pg_1}}</li><li>{{pg_2}}</li><li>{{pg_3}}</li><li>{{pg_4}}</li></ul>
+          </div>
           <div class="foot">
             <span class="state live">{{playguard_state}}</span>
             <p class="links"><a href="{{playguard_try}}">{{playguard_try_label}}</a><a href="https://github.com/JigSawFr/PlayGuard" referrerpolicy="strict-origin">{{code_label}}</a></p>
@@ -51,6 +54,35 @@
             <div class="foot">
               <span class="state">{{lantern_state}}</span>
               <p class="links"><a href="{{lantern_try}}">{{lantern_try_label}}</a><a href="https://github.com/JigSawFr/lantern" referrerpolicy="strict-origin">{{code_label}}</a></p>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="open">
+        <h3 class="open-title">{{libs_title}}</h3>
+        <div class="others three">
+          <article class="other">
+            <div class="head"><img src="{{root}}assets/marks/link.svg" alt="" width="44" height="44"><div><h4><a href="https://github.com/JigSawFr/boreale-link" referrerpolicy="strict-origin">boreale-link</a></h4><span class="kind">{{link_kind}}{{link_version}}</span></div></div>
+            <p>{{link_text}}</p>
+            <div class="foot">
+              <span class="state">{{link_state}}</span>
+              <p class="links"><a href="https://github.com/JigSawFr/boreale-link" referrerpolicy="strict-origin">{{code_label}}</a></p>
+            </div>
+          </article>
+          <article class="other">
+            <div class="head"><img src="{{root}}assets/marks/kit.svg" alt="" width="44" height="44"><div><h4><a href="https://github.com/JigSawFr/boreale-kit" referrerpolicy="strict-origin">boreale-kit</a></h4><span class="kind">{{kit_kind}}{{kit_version}}</span></div></div>
+            <p>{{kit_text}}</p>
+            <div class="foot">
+              <span class="state">{{kit_state}}</span>
+              <p class="links"><a href="https://github.com/JigSawFr/boreale-kit" referrerpolicy="strict-origin">{{code_label}}</a></p>
+            </div>
+          </article>
+          <article class="other">
+            <div class="head"><img src="{{root}}assets/marks/ha.svg" alt="" width="44" height="44"><div><h4><a href="{{ha_url}}">Home Assistant</a></h4><span class="kind">{{ha_kind}}{{ha_version}}</span></div></div>
+            <p>{{ha_text}}</p>
+            <div class="foot">
+              <span class="state">{{ha_state}}</span>
+              <p class="links"><a href="{{ha_url}}">{{ha_try_label}}</a><a href="https://github.com/JigSawFr/boreale-ha" referrerpolicy="strict-origin">{{code_label}}</a></p>
             </div>
           </article>
         </div>
