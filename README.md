@@ -6,11 +6,11 @@
 
 **Nintendo Switch · homebrew · apps**
 
-[![Site](https://github.com/JigSawFr/boreale/actions/workflows/site.yml/badge.svg)](https://github.com/JigSawFr/boreale/actions/workflows/site.yml)
-[![Brand](https://github.com/JigSawFr/boreale/actions/workflows/brand.yml/badge.svg)](https://github.com/JigSawFr/boreale/actions/workflows/brand.yml)
+[![Site](https://github.com/boreale-labs/boreale/actions/workflows/site.yml/badge.svg)](https://github.com/boreale-labs/boreale/actions/workflows/site.yml)
+[![Brand](https://github.com/boreale-labs/boreale/actions/workflows/brand.yml/badge.svg)](https://github.com/boreale-labs/boreale/actions/workflows/brand.yml)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
-**[boreale.dev](https://boreale.dev/?utm_source=github&utm_medium=readme)** · **[PlayGuard](https://github.com/JigSawFr/PlayGuard)** · **[PlayShelf](https://github.com/JigSawFr/PlayShelf)** · **[Aurore](https://github.com/JigSawFr/Aurore)** · **[Documentation](site/README.md)**
+**[boreale.dev](https://boreale.dev/?utm_source=github&utm_medium=readme)** · **[PlayGuard](https://github.com/boreale-labs/PlayGuard)** · **[PlayShelf](https://github.com/boreale-labs/PlayShelf)** · **[Aurore](https://github.com/boreale-labs/Aurore)** · **[Documentation](site/README.md)**
 
 </div>
 
@@ -25,7 +25,7 @@ This repository holds:
 
 ## 🤝 Contributing
 
-A change is a pull request against `main`, checked by CI. [`CONTRIBUTING.md`](CONTRIBUTING.md) lists the checks, how a text reaches the fifteen languages and how a mark is redrawn. Questions and bug reports go in the [issues](https://github.com/JigSawFr/boreale/issues).
+A change is a pull request against `main`, checked by CI. [`CONTRIBUTING.md`](CONTRIBUTING.md) lists the checks, how a text reaches the fifteen languages and how a mark is redrawn. Questions and bug reports go in the [issues](https://github.com/boreale-labs/boreale/issues).
 
 ## 🛠️ Build the site
 
@@ -41,7 +41,7 @@ Python 3 and nothing else. `node tools/export-branding.mjs` renders the PNGs aga
 
 ## 🧭 How it's made
 
-[![Human-led, AI-assisted](https://raw.githubusercontent.com/JigSawFr/boreale/main/branding/badge-ai.svg)](https://boreale.dev/how/?utm_source=github&utm_medium=readme)
+[![Human-led, AI-assisted](https://raw.githubusercontent.com/boreale-labs/boreale/main/branding/badge-ai.svg)](https://boreale.dev/how/?utm_source=github&utm_medium=readme)
 
 Boréale is built by [JigSawFr](https://github.com/JigSawFr), a full-stack
 engineer who has shipped production software for years, with AI coding

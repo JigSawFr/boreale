@@ -61,7 +61,8 @@ SITE_URL = BOREALE.url
 # The language the legal texts are written in, the others translating it
 # (legal_translation, said on the other languages' legal page).
 ORIGINAL = "fr"
-OWNER = "JigSawFr"
+OWNER = "JigSawFr"  # the maintainer's profile and name
+ORG = "boreale-labs"  # the organisation that owns the repositories
 RELEASES_SHOWN = 5
 # versions.json's schema: {"schema": 1, "projects": {project: "vX"}}, read by
 # PlayGuard's, PlayShelf's and Aurore's builds (versions_of()), which also read
@@ -104,9 +105,9 @@ PAGES = {"": "home.html", "support/": "support.html", "how/": "how.html", "legal
 # Each project's releases, with its own social image: news/<project>/.
 PAGES.update({f"news/{key}/": "news.html" for key in PROJECTS})
 
-# Atlas, the open data PlayShelf reads (https://github.com/JigSawFr/Atlas),
+# Atlas, the open data PlayShelf reads (https://github.com/boreale-labs/Atlas),
 # and Lantern, the protocol between library servers and console homebrews
-# (https://github.com/JigSawFr/lantern): their own sites, each language in
+# (https://github.com/boreale-labs/lantern): their own sites, each language in
 # the same folder as here, under the home page's projects ("open data and
 # protocols", lighter cards) with their explorer and specification.
 ATLAS = "https://atlas.boreale.dev/"
@@ -122,7 +123,7 @@ def releases() -> list:
     if os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
     for key, project in PROJECTS.items():
-        url = f"https://api.github.com/repos/{OWNER}/{project['repo']}/releases?per_page=10"
+        url = f"https://api.github.com/repos/{ORG}/{project['repo']}/releases?per_page=10"
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=20) as answer:
                 listed = json.load(answer)
@@ -200,7 +201,7 @@ def changelog(found: list, language: str, catalog: dict, root: str, only: str = 
         head = "" if only else (f'<h2><a href="{root}{folder(language)}news/{key}/">{project["name"]}</a></h2>\n      ')
         sections.append(
             f'<section id="{key}">\n      {head}{body}\n'
-            f'      <p class="feed"><a href="https://github.com/{OWNER}/{project["repo"]}/releases">'
+            f'      <p class="feed"><a href="https://github.com/{ORG}/{project["repo"]}/releases">'
             f'{catalog["news_github"]}</a></p>\n    </section>')
     return "\n    ".join(sections)
 
@@ -237,7 +238,7 @@ def structured(language: str, catalog: dict, found: list) -> str:
         item = {"@type": "SoftwareApplication" if key != "aurore" else "SoftwareSourceCode",
                 "name": project["name"], "url": project_url(key, language),
                 "description": catalog[f"{key}_text"], "license": "https://www.gnu.org/licenses/gpl-3.0.html",
-                "codeRepository" if key == "aurore" else "sameAs": f"https://github.com/{OWNER}/{project['repo']}",
+                "codeRepository" if key == "aurore" else "sameAs": f"https://github.com/{ORG}/{project['repo']}",
                 "publisher": {"@id": SITE_URL + "#boreale"}}
         if key != "aurore":
             item.update(applicationCategory="GameApplication", operatingSystem="Nintendo Switch (custom firmware)",
@@ -319,7 +320,7 @@ def page(language: str, catalog: dict, hero: str, body: str, root: str, url: str
         columns=[(catalog["footer_label"],
                   [(catalog["news_eyebrow"], f"{home}news/"),
                    (catalog["footer_feed"], f"{root}feed.atom", {"type": "application/atom+xml"}),
-                   (catalog["footer_issues"], f"https://github.com/{OWNER}/boreale/issues"),
+                   (catalog["footer_issues"], f"https://github.com/{ORG}/boreale/issues"),
                    (catalog["nav_support"], f"{home}support/")])],
         about=[catalog["footer_made"]], fine=catalog["footer_nintendo"])
     values["audience"] = BOREALE.audience(root)
@@ -375,7 +376,7 @@ def security(now: datetime) -> str:
     It expires a year after the month it was built in, so that a daily build
     changes it only once a month."""
     expires = now.replace(year=now.year + 1, month=now.month, day=1, hour=0, minute=0, second=0, microsecond=0)
-    return (f"Contact: https://github.com/{OWNER}/boreale/security/advisories/new\n"
+    return (f"Contact: https://github.com/{ORG}/boreale/security/advisories/new\n"
             f"Expires: {expires.strftime('%Y-%m-%dT%H:%M:%SZ')}\n"
             "Preferred-Languages: en, fr\n"
             f"Canonical: {SITE_URL}.well-known/security.txt\n")

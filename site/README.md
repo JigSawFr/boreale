@@ -33,6 +33,6 @@ A first visit to the root goes to the browser's language when the site has it (C
 
 ## Publishing
 
-`.github/workflows/site.yml` builds and checks the site for each pull request and for main, and publishes main's on GitHub Pages. It runs again once a day, and on a `repository_dispatch` of type `release`, so the versions follow the projects' releases (those publish only when the site built differs from the one served, by `build.sha256`; on main, releases GitHub cannot give fail the build, and the site served stays): a project's release workflow can send one with a token allowed to (`gh api repos/JigSawFr/boreale/dispatches -f event_type=release`).
+`.github/workflows/site.yml` builds and checks the site for each pull request and for main, and publishes main's on GitHub Pages. It runs again once a day, and on a `repository_dispatch` of type `release`, so the versions follow the projects' releases (those publish only when the site built differs from the one served, by `build.sha256`; on main, releases GitHub cannot give fail the build, and the site served stays): a project's release workflow can send one with a token allowed to (`gh api repos/boreale-labs/boreale/dispatches -f event_type=release`).
 
 Once, in the repository's settings: *Pages › Build and deployment › Source: GitHub Actions*, then *Custom domain: boreale.dev* and *Enforce HTTPS*. At the registrar, the apex's `A` and `AAAA` records point to GitHub Pages, and `www` is a `CNAME` to `jigsawfr.github.io`.
