@@ -1,23 +1,33 @@
 <div align="center">
 
-<img src="branding/boreale/png/social-preview.png" alt="Boréale" width="100%">
+<img src="branding/boreale/png/banner.png" alt="Boréale" width="100%">
 
-### Homebrew for the long nights
+### Boréale — Homebrew for the long nights.
 
-**[boreale.dev](https://boreale.dev/?utm_source=github&utm_medium=readme)** · **[PlayGuard](https://github.com/JigSawFr/PlayGuard)** · **[PlayShelf](https://github.com/JigSawFr/PlayShelf)** · **[Aurore](https://github.com/JigSawFr/Aurore)**
+**Nintendo Switch · homebrew · apps**
+
+[![Site](https://github.com/JigSawFr/boreale/actions/workflows/site.yml/badge.svg)](https://github.com/JigSawFr/boreale/actions/workflows/site.yml)
+[![Brand](https://github.com/JigSawFr/boreale/actions/workflows/brand.yml/badge.svg)](https://github.com/JigSawFr/boreale/actions/workflows/brand.yml)
+[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
+
+**[boreale.dev](https://boreale.dev/?utm_source=github&utm_medium=readme)** · **[PlayGuard](https://github.com/JigSawFr/PlayGuard)** · **[PlayShelf](https://github.com/JigSawFr/PlayShelf)** · **[Aurore](https://github.com/JigSawFr/Aurore)** · **[Documentation](site/README.md)**
 
 </div>
 
 ---
 
-Boréale is the home of a few open-source projects for the Nintendo Switch: **PlayGuard** (parental controls on the console), **PlayShelf** (your game library on the console) and **Aurore** (the borealis fork both are built with). The name closes a line that was already in the code: borealis, then Aurore, then Boréale.
+Boréale is the home of a few open-source projects for the Nintendo Switch: **PlayGuard** (parental controls on the console), **PlayShelf** (your game library on the console, coming soon) and **Aurore** (the borealis fork both are built with). The name closes a line that was already in the code: borealis, then Aurore, then Boréale.
 
 This repository holds:
 
 - **[`branding/`](branding/README.md)**: every project's mark, icon, wordmarks, README banner and social preview from one set of templates, the colours, the type and the tone, as SVG and PNG.
 - **[`site/`](site/README.md)**: the website at [boreale.dev](https://boreale.dev/?utm_source=github&utm_medium=readme), in the consoles' fifteen languages. The projects' sites are its sub-domains: [guard.boreale.dev](https://guard.boreale.dev/?utm_source=github&utm_medium=readme) (PlayGuard), [shelf.boreale.dev](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme) (PlayShelf) and [aurore.boreale.dev](https://aurore.boreale.dev/?utm_source=github&utm_medium=readme) (Aurore).
 
-## Build the site
+## 🤝 Contributing
+
+A change is a pull request against `main`, checked by CI. [`CONTRIBUTING.md`](CONTRIBUTING.md) lists the checks, how a text reaches the fifteen languages and how a mark is redrawn. Questions and bug reports go in the [issues](https://github.com/JigSawFr/boreale/issues).
+
+## 🛠️ Build the site
 
 ```sh
 git submodule update --init           # library/boreale-site, what Boréale's sites share
@@ -29,7 +39,7 @@ python3 -m http.server -d build 8000  # then http://localhost:8000/
 
 Python 3 and nothing else. `node tools/export-branding.mjs` renders the PNGs again from the SVGs (Playwright).
 
-## How it's made
+## 🧭 How it's made
 
 [![Human-led, AI-assisted](https://raw.githubusercontent.com/JigSawFr/boreale/main/branding/badge-ai.svg)](https://boreale.dev/how/?utm_source=github&utm_medium=readme)
 
@@ -44,7 +54,7 @@ assistants as part of the toolbox.
 
 Nothing on the site calls an AI service. More on [boreale.dev](https://boreale.dev/how/?utm_source=github&utm_medium=readme).
 
-## License
+## 📜 License and credits
 
 The code and the pages: **GPLv3**, as PlayGuard, PlayShelf and Aurore (see [`LICENSE`](LICENSE)). The fonts (`library/boreale-site/assets/fonts/`, served with the site) are under the **SIL Open Font License** (their `OFL-*.txt`), except the language menu's flags (`twemoji-flags.woff2`, cut out of Twemoji's): **CC-BY 4.0** (`LICENSE-twemoji-flags.txt`). The marks and the names Boréale, PlayGuard, PlayShelf and Aurore identify these projects: use them to point to the projects, not for your own.
 
