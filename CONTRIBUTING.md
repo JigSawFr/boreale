@@ -4,7 +4,7 @@ Boréale's site and brand: a change is a pull request against `main`, its title 
 
 ## Before a pull request
 
-What Boréale's sites share (the languages, the header's menus, the rules for links out, the fonts and marks) is [boreale-site](https://github.com/JigSawFr/boreale-site), the submodule `library/boreale-site`: clone with `--recurse-submodules`, or `git submodule update --init` after. A change to it goes there first.
+What Boréale's sites share (the languages, the header's menus, the rules for links out, the fonts and marks) is [boreale-site](https://github.com/boreale-labs/boreale-site), the submodule `library/boreale-site`: clone with `--recurse-submodules`, or `git submodule update --init` after. A change to it goes there first.
 
 ```sh
 SITE_OFFLINE=1 python3 tools/build_site.py build   # without GitHub's API
