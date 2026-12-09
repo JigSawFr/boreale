@@ -32,7 +32,7 @@ jobs:
     permissions:
       contents: read
       pages: read   # asked by the reusable workflow (the site's address)
-    uses: boreale-labs/boreale-site/.github/workflows/site.yml@25ec5cd83dec6c91ff10a4a4b9ce0941d1128da4 # main
+    uses: boreale-labs/boreale-site/.github/workflows/site.yml@2e36bfda94522209b68c87b1aeae225ec6adb3ee # main
     with:
       timeout_minutes: 15
       layout_timeout_minutes: 8
